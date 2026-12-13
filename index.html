@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucas catch-up · Weeks 8 + 9</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#F3FDF6;background-image:linear-gradient(#D8F3E0 1px,transparent 1px),linear-gradient(90deg,#D8F3E0 1px,transparent 1px);background-size:32px 32px;font-family:Nunito,system-ui,sans-serif;color:#0F172A;display:flex;align-items:center;justify-content:center;padding:20px}
+.w{max-width:880px;width:100%;text-align:center}
+.tags{display:flex;justify-content:space-between;font:800 13px Nunito,sans-serif;margin-bottom:14px}
+.tags span{background:#fff;border:3px solid #0F172A;border-radius:10px;padding:4px 10px;box-shadow:3px 3px 0 #0F172A}
+.tags span:first-child{background:#4ADE80}
+.pick{font-size:96px;cursor:pointer;display:inline-block;transition:transform .12s;user-select:none}
+.pick:active{transform:scale(.85) rotate(-15deg)}
+h1{font:700 clamp(32px,6vw,54px)/1.1 Fredoka,sans-serif;margin:4px 0 8px}
+h1 em{font-style:normal;color:#15803D}
+p.s{font-size:19px;margin:0 auto 22px;max-width:560px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;text-align:left}
+a.card{display:block;background:#fff;border:3px solid #0F172A;border-radius:18px;padding:18px;box-shadow:6px 6px 0 #0F172A;text-decoration:none;color:inherit;transition:transform .1s,box-shadow .1s}
+a.card:hover,a.card:active{transform:translate(3px,3px);box-shadow:3px 3px 0 #0F172A}
+a.card.main{background:#4ADE80}
+.k{font:800 12px Nunito;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.card h2{font:700 24px Fredoka,sans-serif;margin:4px 0 6px}
+.card ul{margin:0;padding-left:20px;font-size:15.5px}
+.card .go{display:inline-block;margin-top:12px;font:700 16px Fredoka,sans-serif;background:#0F172A;color:#fff;border-radius:10px;padding:8px 14px}
+.need{margin-top:22px;background:#fff;border:3px solid #0F172A;border-radius:14px;padding:12px 16px;font-size:15.5px;box-shadow:4px 4px 0 #0F172A}
+.foot{margin-top:14px;font-size:13px;opacity:.7}
+</style></head><body>
+<div class="w">
+  <div class="tags"><span>Lab 1 · Lucas catch-up</span><span>Aasees Sethi · Caution Tape</span></div>
+  <div class="pick" onclick="this.textContent=['⛏️','🪵','🧱','💎'][Math.floor(Math.random()*4)]">⛏️</div>
+  <h1>Hey Lucas! <em>Let's catch you up.</em></h1>
+  <p class="s">No recording needed. Everything you missed is in the slides, step by step. Tap a card to start.</p>
+  <div class="cards">
+    <a class="card main" href="slides.html">
+      <div class="k">Start here · about 2 hours</div>
+      <h2>▶️ Full catch-up</h2>
+      <ul><li>Part A: Week 8 mockups, <b>join.html</b>, brief.md</li><li>Part B: Week 9 layout, hero, go live</li></ul>
+      <span class="go">Start slides →</span>
+    </a>
+    <a class="card" href="slides.html#11">
+      <div class="k">Already did Week 8?</div>
+      <h2>⏭️ Jump to Week 9</h2>
+      <ul><li>Layout and rename test</li><li>Hero, then Vercel with a parent</li></ul>
+      <span class="go">Skip to Part B →</span>
+    </a>
+    <a class="card" href="slides.html#4">
+      <div class="k">Missing a mockup?</div>
+      <h2>🗂️ Just the mockups</h2>
+      <ul><li>Home, builds and <b>join.html</b></li><li>Copy and paste the Codex prompts</li></ul>
+      <span class="go">Go to mockups →</span>
+    </a>
+  </div>
+  <div class="need"><b>Have ready:</b> 💻 <code>club-site</code> open in VS Code · 📄 <code>prd.md</code> · 🔌 Live Server · 🐙 GitHub login · 👨‍👩‍👧 a parent for Vercel</div>
+  <div class="foot">Tip: swipe or tap ◀ ▶ in the slides. Use the ← Home button to come back here.</div>
+</div>
+</body></html>
