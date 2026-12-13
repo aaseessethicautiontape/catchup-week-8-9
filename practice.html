@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Lucas · Mission Catch-Up (practice mode)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F172A;--acc:#22C55E;--acc2:#15803D;--bg:#F3FDF6;--sun:#FDE68A;--red:#FCA5A5;--vio:#C4B5FD;--fh:'Fredoka',system-ui,sans-serif;--fb:'Nunito',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#D8F3E0;font-family:var(--fb);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);background-image:linear-gradient(#DDF5E4 1px,transparent 1px),linear-gradient(90deg,#DDF5E4 1px,transparent 1px);background-size:32px 32px;overflow:hidden;user-select:none}
+.tag{position:absolute;top:10px;font:800 13px var(--fb);background:#fff;border:3px solid var(--ink);border-radius:10px;padding:3px 10px;box-shadow:3px 3px 0 var(--ink);text-decoration:none;color:var(--ink)}
+#tl{left:20px;background:var(--acc)}#tr{right:20px}
+#xp{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:3px 12px;box-shadow:3px 3px 0 var(--ink);font:700 15px var(--fh)}
+#xpbar{width:150px;height:12px;border:2px solid var(--ink);border-radius:8px;background:#E5E7EB;overflow:hidden}#xpfill{height:100%;width:0;background:var(--acc);transition:width .5s}
+.slide{position:absolute;left:24px;right:24px;top:52px;bottom:58px;display:none}
+.slide.on{display:block;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.kick{font:800 12px var(--fm);letter-spacing:.08em;color:var(--acc2);text-transform:uppercase}
+h2{font:700 32px/1.1 var(--fh);margin:2px 0 8px}h2 em{font-style:normal;color:var(--acc2)}
+.nav{position:absolute;bottom:8px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:14px;z-index:5}
+.nb{font:700 18px var(--fh);background:var(--ink);color:#fff;border:0;border-radius:12px;padding:8px 22px;cursor:pointer;box-shadow:3px 3px 0 var(--acc2)}
+.nb:active{transform:translate(2px,2px)}.nb[disabled]{opacity:.35}
+#dots{display:flex;gap:5px}#dots i{width:9px;height:9px;border-radius:50%;background:#B7DCC3;border:1.5px solid var(--ink)}#dots i.on{background:var(--acc)}#dots i.dn{background:var(--ink)}
+#nm{font:700 13px var(--fm);min-width:210px;text-align:center}
+.card{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;box-shadow:4px 4px 0 var(--ink)}
+.card h3{font:700 19px var(--fh);margin:0 0 3px}.card p{margin:0}
+.sun{background:var(--sun)}.red{background:#FEE2E2}.grn{background:#DCFCE7}
+.btn{font:700 16px var(--fh);background:var(--acc);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:6px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}.btn.w{background:#fff}.btn.sm{font-size:13px;padding:3px 9px}.btn[disabled]{opacity:.4;cursor:default}
+code{font-family:var(--fm);background:#E7F7EC;border-radius:5px;padding:1px 5px;font-size:.9em}
+#toast{position:absolute;left:50%;bottom:62px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font:700 18px var(--fh);padding:10px 20px;border-radius:14px;opacity:0;transition:.3s;z-index:30;pointer-events:none;max-width:900px;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#start{position:absolute;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+#start .e{font-size:110px}#start h1{font:700 50px var(--fh);margin:6px}#start p{font-size:20px}
+/* coach + prompt */
+.prow{display:flex;gap:8px;align-items:stretch;margin-bottom:6px}
+.pr{flex:1;background:var(--ink);color:#E2E8F0;font:500 12.5px/1.35 var(--fm);border-radius:10px;padding:7px 12px;border:3px solid var(--ink)}
+.cp{font:700 14px var(--fh);background:var(--sun);border:3px solid var(--ink);border-radius:10px;padding:0 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.coach{display:flex;align-items:center;gap:10px;background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:5px 12px;margin-bottom:8px;font:700 16px var(--fh);min-height:40px}
+.coach .cb{background:var(--ink);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px;flex:none}
+.coach.shake{animation:sh .35s;background:#FCA5A5}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.coach.ok{background:#86EFAC}
+.nx{outline:3px solid #FACC15!important;outline-offset:2px;animation:pl 1s infinite}@keyframes pl{50%{outline-color:#F97316}}
+/* vscode */
+.vs{position:relative;display:flex;background:#1e1e1e;color:#cccccc;font:13px 'Segoe UI',system-ui,sans-serif;border-radius:10px;overflow:hidden;height:420px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.act{width:44px;background:#333;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:6px;flex:none}
+.act div{width:36px;height:36px;display:grid;place-items:center;font-size:19px;border-radius:6px;cursor:pointer;position:relative;opacity:.8}.act .on{background:#094771;opacity:1}
+.act b{position:absolute;right:1px;bottom:1px;background:#0e639c;color:#fff;font-size:10px;border-radius:9px;padding:0 4px}
+.side{width:225px;background:#252526;padding:8px 6px;overflow:hidden;flex:none;font-size:13px}
+.sh{font-size:11px;letter-spacing:.06em;color:#bbb;margin:0 0 6px 6px}.sh2{font-size:11px;font-weight:700;margin:0 0 4px 6px}
+.ti{padding:2px 6px;border-radius:4px;white-space:nowrap}.ti.new{background:#37373d;animation:glow 1.5s 2}@keyframes glow{50%{background:#0e639c}}
+.ti.fl{cursor:pointer}.ti.fl:hover{background:#2a2d2e}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:#1e1e1e}
+.tabs{display:flex;background:#252526;height:32px;align-items:flex-end;flex:none}
+.tab{background:#1e1e1e;padding:6px 14px;font-size:12.5px;border-top:2px solid #0e639c}.tab i{font-style:normal;color:#ddd;margin-left:6px}
+.pane{flex:1;display:flex;min-height:0;position:relative}
+.empty{margin:auto;text-align:center;color:#666;font:600 22px var(--fh)}.empty small{display:block;font:500 13px var(--fb);margin-top:6px}
+.term{flex:none;background:#181818;border-top:1px solid #333;padding:5px 10px;font:12.5px/1.45 var(--fm);height:112px;overflow:hidden;color:#ccc}
+.term .th{font:700 11px var(--fb);letter-spacing:.06em;color:#bbb;margin-bottom:3px}
+.chip{display:inline-block;background:#0e639c;color:#fff;border-radius:6px;padding:2px 9px;cursor:pointer;font:700 12.5px var(--fm)}
+.cdx{width:330px;background:#181818;border-left:1px solid #333;display:flex;flex-direction:column;flex:none}
+.ch{padding:7px 12px;font:700 12px var(--fb);letter-spacing:.06em;border-bottom:1px solid #333;color:#bbb}
+.log{flex:1;overflow:hidden;padding:8px;display:flex;flex-direction:column;gap:6px;justify-content:flex-end}
+.me{align-self:flex-end;background:#0e639c;color:#fff;border-radius:10px 10px 2px 10px;padding:6px 9px;max-width:92%;font-size:12px;line-height:1.35}
+.ai{background:#2a2d2e;border-radius:10px 10px 10px 2px;padding:6px 9px;font-size:12.5px;line-height:1.4;max-width:96%}
+.ai .ok{color:#4ADE80}.ask{display:flex;gap:6px;margin-top:6px}
+.ab{border:0;border-radius:6px;padding:4px 12px;font:700 12.5px var(--fb);cursor:pointer}.ab.al{background:#16A34A;color:#fff}.ab.dn{background:#444;color:#ddd}
+.ib{border-top:1px solid #333;padding:8px}
+.in{background:#2a2d2e;border:1px solid #555;border-radius:8px;min-height:62px;max-height:84px;overflow:hidden;padding:6px 8px;font-size:11.5px;color:#ddd;cursor:text;line-height:1.35}.in .ph{color:#888}
+.in.f{border-color:#3B82F6}
+.ibt{display:flex;justify-content:space-between;align-items:center;margin-top:5px;position:relative}
+.pst{background:#fff;color:#111;border-radius:7px;padding:3px 10px;font:700 12px var(--fb);cursor:pointer;box-shadow:0 2px 8px #0008;border:2px solid #FACC15}
+.snd{background:#16A34A;border:0;color:#fff;border-radius:6px;width:34px;height:26px;font-size:15px;cursor:pointer}.snd[disabled]{background:#444}
+.ctx{position:absolute;background:#252526;border:1px solid #555;border-radius:6px;box-shadow:0 6px 20px #000a;padding:4px 0;z-index:5;min-width:190px}
+.ctx div{padding:4px 16px;font-size:12.5px;cursor:pointer}.ctx div:hover{background:#094771}.ctx hr{border:0;border-top:1px solid #444;margin:3px 0}
+/* browser */
+.br{flex:1;background:#fff;color:var(--ink);margin:8px;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;min-width:0;border:2px solid #444}
+.br .bar{background:#E5E7EB;padding:5px 10px;font:600 12px var(--fm);display:flex;gap:8px;align-items:center;flex:none}.br .bar span{background:#fff;border-radius:12px;padding:2px 10px;flex:1}
+.bc{flex:1;overflow:hidden;padding:10px 14px;position:relative}
+.mnav{display:flex;gap:14px;align-items:center;border-bottom:3px solid #CBD5E1;padding-bottom:6px;margin-bottom:10px;font:700 14px var(--fh)}.mnav b{margin-right:auto}.mnav span,.mnav a{color:#475569;cursor:default;text-decoration:none}
+.mnav a{cursor:pointer;color:var(--acc2)}.mnav a.on{text-decoration:underline;color:var(--ink)}
+.g{background:#CBD5E1;border-radius:6px}.gt{height:16px;margin:6px 0}.gb{display:inline-block;background:#94A3B8;color:#fff;border-radius:8px;padding:6px 16px;font:700 12px var(--fh)}
+.gg{display:grid;gap:8px}.gg .g{height:70px;display:grid;place-items:center;color:#64748B;font:700 11px var(--fm)}
+.ft{position:absolute;left:0;right:0;bottom:0;background:#E2E8F0;text-align:center;font:600 12px var(--fb);padding:5px}
+.pill{display:inline-block;background:var(--acc);border:2px solid var(--ink);border-radius:8px;padding:2px 8px;font:700 12px var(--fh)}
+.hero{border-radius:10px;padding:16px;background:linear-gradient(135deg,#DCFCE7,#BBF7D0);border:2px solid #86EFAC}
+.hero h1{margin:0;font-family:var(--fh)}
+.opt{display:block;width:100%;text-align:left;font:700 15px var(--fb);background:#fff;border:3px solid var(--ink);border-radius:10px;padding:7px 11px;margin:5px 0;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.opt.ok{background:#86EFAC}.opt.no{background:#FCA5A5}.opt:active{transform:translate(2px,2px)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style></head><body>
+<div id="stage">
+<a class="tag" id="tl" href="index.html">← Home</a>
+<div id="xp"><span id="rk">🪵 Wood</span><div id="xpbar"><div id="xpfill"></div></div><span id="xpn">0 XP</span></div>
+<div class="tag" id="tr">Aasees Sethi · Caution Tape</div>
+<div id="slides"></div>
+<div class="nav"><button class="nb" id="pv">◀ Back</button><span id="nm"></span><div id="dots"></div><button class="nb" id="nx">Next ▶</button></div>
+<div id="toast"></div>
+<div id="start"><div class="e">⛏️</div><h1>Lucas · Mission Catch-Up</h1><p>Practice mode: it looks like the real thing. Tap to start.</p></div>
+</div>
+<script>
+(function(){
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+const KEY='lucasprac_';let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function sv(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const RANKS=[[0,'🪵 Wood'],[14,'🪨 Stone'],[28,'⛓️ Iron'],[42,'🥇 Gold'],[56,'💎 Diamond']],MAXXP=64;
+function total(){return Object.keys(S).filter(k=>k[0]!=='_').reduce((a,k)=>a+(+S[k]||0),0)}
+function rank(){let r=RANKS[0][1];RANKS.forEach(x=>{if(total()>=x[0])r=x[1]});return r}
+function upd(){$('#xpn').textContent=total()+' XP';$('#rk').textContent=rank();$('#xpfill').style.width=Math.min(100,total()/MAXXP*100)+'%'}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+function award(id,p,m){if(S[id])return false;S[id]=p;sv();upd();toast('+'+p+' XP · '+m);return true}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function cp(txt){try{navigator.clipboard.writeText(txt)}catch(e){}toast('📋 Copied! Now paste it in the Codex box')}
+document.addEventListener('animationend',e=>{if(e.target.classList&&e.target.classList.contains('shake'))e.target.classList.remove('shake')});
+window.L={$,$$,el,S,award,toast,sleep,upd,total,rank,cp,sv};
+
+/* ---------- mockup pages ---------- */
+const NAV=a=>`<div class="mnav"><b>CLUB NAME</b><span>Home</span><span>Builds</span><span>Join</span></div>`;
+const PG={
+home:()=>`${NAV()}<div class="hero g" style="background:#CBD5E1;border:0"><div class="g gt" style="width:55%;background:#94A3B8;height:22px"></div><div class="g gt" style="width:75%;background:#B6C2D2"></div><span class="gb">[ Join button ]</span></div><div class="gg" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><div class="g">photo</div><div class="g">photo</div><div class="g">photo</div></div><div class="g gt" style="width:60%;margin-top:12px;background:#B6C2D2"></div>`,
+builds:()=>`${NAV()}<div class="g gt" style="width:35%;height:22px;background:#94A3B8"></div><div class="gg" style="grid-template-columns:repeat(3,1fr);margin-top:8px"><div class="g">build 1</div><div class="g">build 2</div><div class="g">build 3</div><div class="g">build 4</div><div class="g">build 5</div><div class="g">build 6</div></div>`,
+join:()=>`${NAV()}<div class="g gt" style="width:30%;height:22px;background:#94A3B8"></div><div class="g gt" style="width:80%;background:#B6C2D2"></div><div class="gg" style="margin-top:8px;max-width:360px"><div class="g" style="height:34px;justify-items:start;padding-left:8px">your name</div><div class="g" style="height:34px;justify-items:start;padding-left:8px">grade</div><div class="g" style="height:34px;justify-items:start;padding-left:8px">parent email</div></div><span class="gb" style="margin-top:10px">[ Sign up button ]</span>`
+};
+function browser(url,inner){return `<div class="br"><div class="bar">◀ ▶ ⟳ <span>${url}</span></div><div class="bc">${inner}</div></div>`}
+L.browser=browser;L.PG=PG;
+
+/* ---------- Codex mock ---------- */
+function codexMock(root,cfg){
+  root.innerHTML=`<div class="prow"><div class="pr">${cfg.prompt}</div><button class="cp">📋 Copy</button></div><div class="coach"><span class="cb">1</span><span class="ct"></span></div>
+  <div class="vs"><div class="act"><div class="on">📄</div><div>🔍</div><div>🔀</div><div>🧩</div></div>
+  <div class="side"><div class="sh">EXPLORER</div><div class="sh2">▾ CLUB-SITE</div><div class="tree"></div></div>
+  <div class="main"><div class="tabs"><span class="tab">Welcome</span></div><div class="pane"><div class="empty">club-site<small>${cfg.emptyNote||''}</small></div></div>${cfg.mode==='dev'?'<div class="term"><div class="th">TERMINAL</div><div class="tl">club-site $ <span class="chip" id="runchip">▶ npm run dev</span></div></div>':''}</div>
+  <div class="cdx"><div class="ch">✦ CODEX</div><div class="log"></div><div class="ib"><div class="in" tabindex="0"><span class="ph">Ask Codex anything…</span></div><div class="ibt"><span class="pstw"></span><button class="snd" disabled>↵</button></div></div></div></div>`;
+  const coach=$('.coach',root),ct=$('.ct',root),cb=$('.cb',root),tree=$('.tree',root),log=$('.log',root),inp=$('.in',root),snd=$('.snd',root),pane=$('.pane',root),vs=$('.vs',root);
+  let step=0,shown={},visited={},typed=false;
+  const steps=cfg.mode==='dev'?['Click the typing box in the Codex panel, then tap <b>Paste</b>','Press <b>Enter</b> (the green ↵ button)','Codex asks permission. Click <b>Allow</b>','In the terminal, click <b>▶ npm run dev</b>','Click <b>every menu link</b> in your site: 3 pages, one frame']:['Click the typing box in the Codex panel, then tap <b>Paste</b>','Press <b>Enter</b> (the green ↵ button)','Codex asks permission. Click <b>Allow</b>',`Right-click (or tap) <b>${cfg.fileLabel}</b> in the Explorer, then choose <b>Open with Live Server</b>`];
+  function showCoach(){cb.textContent=step+1;ct.innerHTML=step<steps.length?steps[step]:'✅ Done! You did it the same way as in class.';coach.classList.toggle('ok',step>=steps.length);$$('.nx',root).forEach(e=>e.classList.remove('nx'));let t=[inp,snd,$('.ab.al',root),cfg.mode==='dev'?$('#runchip',root):$('.ti.fl',root)][step];if(t&&step<4)t.classList.add('nx')}
+  function bad(msg){coach.classList.remove('shake');void coach.offsetWidth;coach.classList.add('shake');L.toast(msg)}
+  function drawTree(){tree.innerHTML=cfg.tree.filter(i=>!i.n||shown[i.k||'x']||shown.all).map(i=>`<div class="ti${i.n&&shown.fresh?' new':''}${i.fl&&shown.all?' fl':''}" data-k="${i.k||''}" style="padding-left:${6+i.d*14}px">${i.dir?'▾ 📁':'📄'} ${i.t}</div>`).join('');
+    $$('.ti.fl',root).forEach(e=>{const open=ev=>{ev.preventDefault();if(step!==3)return bad(step<3?'Not yet: do the earlier steps first':'');ctx(ev,e)};e.addEventListener('contextmenu',open);e.addEventListener('click',open)});showCoach()}
+  function ctx(ev,e){$$('.ctx',vs).forEach(x=>x.remove());const r=vs.getBoundingClientRect(),sc=r.width/vs.offsetWidth,er=e.getBoundingClientRect();
+    const m=el('div','ctx','<div data-m="open">Open</div><div data-m="side">Open to the Side</div><hr><div data-m="live">Open with Live Server</div><hr><div data-m="ren">Rename…</div><div data-m="del">Delete</div>');
+    m.style.left=((er.left-r.left)/sc+60)+'px';m.style.top=((er.top-r.top)/sc+16)+'px';vs.appendChild(m);
+    $$('div[data-m]',m).forEach(d=>d.onclick=ev2=>{ev2.stopPropagation();const k=d.dataset.m;m.remove();if(k==='live')openLive();else bad(k==='del'?'Not delete! You want Open with Live Server':'Close, but pick Open with Live Server')});
+    setTimeout(()=>document.addEventListener('click',function f(){m.remove();document.removeEventListener('click',f)},{once:true}),0)}
+  function openLive(){step=4;pane.innerHTML=browser(cfg.url,cfg.page());$('.tab',root).innerHTML=cfg.fileLabel+'<i>●</i>';showCoach();if(L.award(cfg.id,cfg.pts,cfg.msg))confetti();}
+  function confetti(){}
+  function addAi(h){const d=el('div','ai',h);log.appendChild(d);while(log.children.length>4)log.removeChild(log.firstChild);return d}
+  function sitePane(){
+    const pgs={home:'Home',builds:'Builds',join:'Join'};let cur='home';
+    function r(){pane.innerHTML=browser('localhost:4321'+(cur==='home'?'/':'/'+cur+'/'),`<div class="mnav"><b>⛏️ Survival Craft Club</b>${Object.keys(pgs).map(k=>`<a data-p="${k}" class="${k===cur?'on':''}">${pgs[k]}</a>`).join('')}</div><h1 style="font-family:var(--fh);margin:30px 0 0">${pgs[cur]}</h1><div class="ft">© Survival Craft Club · same footer on every page</div>`);
+      $$('a[data-p]',pane).forEach(a=>a.onclick=()=>{cur=a.dataset.p;visited[cur]=1;r();if(Object.keys(visited).length===3&&step===4){step=5;showCoach();if(L.award(cfg.id,cfg.pts,cfg.msg)){}}})}
+    visited.home=1;r();$$('.nx',root).forEach(e=>e.classList.remove('nx'))}
+  $('.cp',root).onclick=()=>L.cp(cfg.plain);
+  inp.onclick=()=>{if(step!==0||typed)return;inp.classList.add('f');if(!$('.pst',root)){const p=el('button','pst','📋 Paste (Ctrl+V)');p.onclick=doPaste;$('.pstw',root).appendChild(p)}};
+  function doPaste(){typed=true;$('.pstw',root).innerHTML='';inp.innerHTML=cfg.prompt;inp.classList.remove('nx');snd.disabled=false;step=1;showCoach()}
+  inp.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='v'&&step===0){e.preventDefault();doPaste()}if(e.key==='Enter'&&step===1){e.preventDefault();send()}};
+  snd.onclick=()=>{if(step!==1)return bad('Paste the prompt first');send()};
+  async function send(){if(step!==1)return;step=2;inp.innerHTML='<span class="ph">Ask Codex anything…</span>';inp.classList.remove('f');snd.disabled=true;
+    log.appendChild(el('div','me',cfg.prompt));
+    const a=addAi('⏳ Reading '+cfg.reads+'…');await L.sleep(900);a.innerHTML='✅ Read '+cfg.reads+'<br>📝 I want to create:<br><code style="background:#333;color:#9CDCFE">'+cfg.files.join('</code><br><code style="background:#333;color:#9CDCFE">')+'</code><div class="ask"><button class="ab al">Allow</button><button class="ab dn">Deny</button></div>';
+    $('.ab.dn',a).onclick=()=>bad('Deny stops it. Click Allow, that is the right answer.');
+    $('.ab.al',a).onclick=async()=>{if(step!==2)return;step=3;a.querySelector('.ask').remove();shown={all:1,fresh:1};drawTree();addAi('<span class="ok">✔ Done!</span> I created '+cfg.files.length+' file'+(cfg.files.length>1?'s':'')+'.');
+      if(cfg.mode==='dev'){const chip=$('#runchip',root);chip.onclick=async()=>{if(step!==3)return bad('Not yet: finish the earlier steps');step=4;chip.outerHTML='<b>npm run dev</b>';const tl=$('.term',root);tl.insertAdjacentHTML('beforeend','<div style="color:#4ADE80">astro ready<br>Local &nbsp;http://localhost:4321/</div>');showCoach();sitePane()}}
+      showCoach()};
+    showCoach()}
+  drawTree();showCoach()}
+L.codexMock=codexMock;
+
+/* ---------- Git mock ---------- */
+function gitMock(root,cfg){
+  root.innerHTML=`<div class="coach"><span class="cb">1</span><span class="ct"></span></div>
+  <div class="vs"><div class="act"><div class="on" data-t="exp">📄</div><div data-t="search">🔍</div><div data-t="scm" id="scmi">🔀<b>${cfg.files.length}</b></div><div data-t="ext">🧩</div></div>
+  <div class="side"></div><div class="main"><div class="tabs"><span class="tab">Welcome</span></div><div class="pane"><div class="empty">club-site<small>Your work only lives on this laptop until you Sync</small></div></div></div></div>`;
+  const side=$('.side',root),pane=$('.pane',root),coach=$('.coach',root),ct=$('.ct',root),cb=$('.cb',root);
+  const steps=['Click the <b>Source Control</b> icon (the branch 🔀 with a number) on the left bar','Point at <b>Changes</b> and click its <b>+</b> to stage every file','Click the message box and type your message','Click <b>Commit</b>','Click <b>Sync Changes</b>','Open <b>github.com</b> and look: your work is there!'];
+  let step=0,msg='';
+  function coachUp(){cb.textContent=Math.min(step+1,6);ct.innerHTML=step<6?steps[step]:'✅ On GitHub. This is how every class ends.';coach.classList.toggle('ok',step>=6);$$('.nx',root).forEach(e=>e.classList.remove('nx'));const m={0:'#scmi',1:'.plus',2:'.mbox',3:'.cmt',4:'.syn',5:'.ghc'}[step];if(m&&$(m,root))$(m,root).classList.add('nx')}
+  function bad(t){coach.classList.remove('shake');void coach.offsetWidth;coach.classList.add('shake');L.toast(t)}
+  function exp(){side.innerHTML='<div class="sh">EXPLORER</div><div class="sh2">▾ CLUB-SITE</div>'+cfg.files.concat(['src','public','package.json','prd.md']).map(f=>`<div class="ti">📄 ${f}</div>`).join('')}
+  function scm(){let h='<div class="sh">SOURCE CONTROL</div>';
+    if(step<=4){h+=`<div class="in mbox" style="min-height:38px;margin:4px 4px 6px;font-size:12px">${msg?msg:'<span class="ph">Message (Ctrl+Enter to commit)</span>'}</div>`;
+      h+=step<4?`<button class="ab ${msg?'al':'dn'} cmt" style="width:calc(100% - 8px);margin:0 4px 8px;padding:6px;background:${msg?'#0e639c':'#444'};color:#fff">✔ Commit</button>`:`<button class="ab syn" style="width:calc(100% - 8px);margin:0 4px 8px;padding:6px;background:#0e639c;color:#fff">🔄 Sync Changes ↑1</button>`}
+    if(step<4)h+=`<div class="sh2" style="display:flex;justify-content:space-between;margin-top:6px"><span>▾ ${step<2?'Changes':'Staged Changes'} ${cfg.files.length}</span><span class="plus" style="cursor:pointer;background:#444;border-radius:4px;padding:0 7px;font-size:14px">${step<2?'+':'−'}</span></div>`+cfg.files.map(f=>`<div class="ti">📄 ${f} <span style="color:#4ADE80;float:right">U</span></div>`).join('');
+    else if(step===4)h+='<div class="sh2" style="margin-top:6px">Nothing to commit. 1 commit to push.</div>';
+    else h+='<div class="sh2" style="margin-top:6px">✔ In sync with GitHub</div>';
+    side.innerHTML=h;wire();coachUp()}
+  function wire(){const p=$('.plus',root),m=$('.mbox',root),c=$('.cmt',root),s=$('.syn',root);
+    if(p)p.onclick=()=>{if(step===1){step=2;scm()}else bad(step<1?'Open Source Control first':'You already staged it')};
+    if(m)m.onclick=()=>{if(step===2){msg=cfg.msg;step=3;scm()}else if(step<2)bad('Stage the files first (the +)')};
+    if(c)c.onclick=()=>{if(step===3){step=4;scm()}else bad('Not yet: stage the files and type your message first')};
+    if(s)s.onclick=()=>{step=5;scm();pane.innerHTML='<div class="empty" style="color:#aaa">🔄 synced ✓<br><span class="chip ghc" style="margin-top:10px">🌐 Open github.com</span></div>';$('.ghc',root).onclick=gh;coachUp()}}
+  function gh(){step=6;pane.innerHTML=browser('github.com/lucas/club-site',`<div style="font:700 18px var(--fh)">lucas / <b>club-site</b> <span style="font:600 11px var(--fb);border:1px solid #888;border-radius:10px;padding:1px 7px">Public</span></div><div style="background:#DDF4FF;border:1px solid #9DD;border-radius:6px;padding:6px 10px;margin:8px 0;font-size:13px"><b>lucas</b> ${cfg.msg} <span style="float:right;color:#555">just now</span></div>${cfg.ghFiles.map(f=>`<div style="padding:4px 10px;border-bottom:1px solid #E5E7EB;font-size:13px">${f.d?'📁':'📄'} ${f.n} <span style="float:right;color:#666">${f.fresh?cfg.msg:'earlier'}</span></div>`).join('')}`);coachUp();if(L.award(cfg.id,cfg.pts,cfg.award))coachUp()}
+  $$('.act div',root).forEach(d=>d.onclick=()=>{if(d.dataset.t==='scm'){if(step===0){step=1;$$('.act div',root).forEach(x=>x.classList.remove('on'));d.classList.add('on');scm()}else if(step>=1){scm()}}else if(d.dataset.t==='exp'&&step>=1){exp()}else if(step===0)bad('Not that one: click the 🔀 icon with the number')});
+  exp();coachUp()}
+L.gitMock=gitMock;
+})();
+(function(){
+const {$,$$,el,S,award,toast,sleep,upd,total,rank,cp,sv,codexMock,gitMock,browser,PG}=L;
+const TREE0=[{t:'node_modules',d:0,dir:1},{t:'public',d:0,dir:1},{t:'src',d:0,dir:1},{t:'brief.md',d:0,n:0},{t:'package.json',d:0},{t:'prd.md',d:0}];
+const MK=(k,l)=>[{t:'mockups',d:0,dir:1,n:1,k:'mk'},{t:'home.html',d:1,n:1,k:'a'},{t:'builds.html',d:1,n:1,k:'b'},{t:'join.html',d:1,n:1,k:'c'}];
+function mkTree(file,key){return [{t:'node_modules',d:0,dir:1},{t:'public',d:0,dir:1},{t:'src',d:0,dir:1},{t:'mockups',d:0,dir:1,n:1},{t:file,d:1,n:1,fl:1},{t:'package.json',d:0},{t:'prd.md',d:0}]}
+const PR=(n,f)=>`Read prd.md. Draw a mockup of my ${n} page as one simple HTML file named mockups/${f}.html. Layout and placeholder boxes only, no working buttons.`;
+const H=(kick,title)=>`<div class="kick">${kick}</div><h2>${title}</h2>`;
+const slides=[];
+function S_(id,name,build){slides.push({id,name,build,built:false})}
+
+/* 1 title */
+S_('t','Mission start',r=>{r.innerHTML=`<div style="text-align:center;padding-top:20px"><div id="pk" style="font-size:130px;cursor:pointer;display:inline-block;transition:transform .12s">⛏️</div><div class="kick" style="font-size:14px">Practice mode · Weeks 8 + 9 · looks like the real thing</div><h2 style="font-size:54px;margin:6px 0">Lucas's <em>Mission Catch-Up</em></h2><p style="font-size:21px;max-width:760px;margin:0 auto 14px">You missed a class. No problem! Here you <b>practise every step</b> on fake versions of VS Code, Codex, GitHub and Vercel, so you know exactly what to click.</p><div style="display:flex;gap:10px;justify-content:center;font:700 18px var(--fh)"><span class="card" style="padding:6px 14px">🖼️ Mockups</span><span class="card" style="padding:6px 14px">📋 Brief</span><span class="card" style="padding:6px 14px">🧱 Layout</span><span class="card" style="padding:6px 14px">🦸 Hero</span><span class="card" style="padding:6px 14px">🌍 Live</span></div><p class="small" style="margin-top:16px;font-size:16px">Earn XP: 🪵 Wood → 🪨 Stone → ⛓️ Iron → 🥇 Gold → 💎 Diamond</p></div>`;const p=$('#pk',r),ic=['⛏️','🪵','🧱','💎','🔥'];let i=0;p.onclick=()=>{i=(i+1)%ic.length;p.textContent=ic[i];p.style.transform='scale(.85) rotate(-12deg)';setTimeout(()=>p.style.transform='',120);award('pick',1,'You found the pickaxe!')}});
+
+/* 2 map */
+S_('map','Quest map',r=>{r.innerHTML=H('Your quests · about 2 hours · two sittings is fine','Pick a quest. <em>Do them in order.</em>')+`<div class="g2" id="qm" style="gap:10px"></div><div class="card sun" style="margin-top:10px;padding:7px 12px"><p style="font-size:15px"><b>Have ready:</b> 💻 <code>club-site</code> in VS Code · 📄 <code>prd.md</code> · 🔌 Live Server · 🐙 GitHub login · 👨‍👩‍👧 a parent for Quest 6</p></div>`;
+  const Q=[['🖼️','Quest 1 · Week 8','Draw 3 mockups, including <b>join.html</b>',['m1','m2','m3']],['📋','Quest 2 · Week 8','Write brief.md, then commit and sync',['brief','sync8']],['🧱','Quest 3 · Week 9','Build the layout and pass the rename test',['layout','rename']],['🦸','Quest 4 · Week 9','Build the hero so it matches your mockup',['hero']],['🐙','Quest 5 · Week 9','Commit and sync again',['sync9']],['🌍','Quest 6 · Week 9','Go live on Vercel with a parent',['vacc','vimp','vdep','redep']]];
+  r.upd=()=>{$('#qm').innerHTML=Q.map(q=>{const d=q[3].filter(k=>S[k]).length;return `<div class="card ${d===q[3].length?'grn':''}" style="padding:8px 12px"><div style="font:700 20px var(--fh)">${q[0]} ${q[1]}</div><div style="font-size:15px">${q[2]}</div><div style="margin-top:4px;font:800 12px var(--fm)">${d===q[3].length?'✅ COMPLETE':d+' / '+q[3].length+' steps'}</div></div>`}).join('')};r.upd()});
+
+function mockSlide(id,name,kick,title,cfg,note){S_(id,name,r=>{r.innerHTML=H(kick,title)+'<div class="cm"></div>';codexMock($('.cm',r),cfg)})}
+mockSlide('m1','Home mockup','Quest 1 · Week 8 · step 1','✏️ Draw the <em>Home</em> mockup',{id:'m1',pts:3,msg:'Home mockup open!',prompt:PR('Home','home'),plain:PR('Home','home'),reads:'prd.md',files:['mockups/home.html'],tree:mkTree('home.html'),fileLabel:'mockups/home.html',url:'127.0.0.1:5500/mockups/home.html',page:PG.home,mode:'live'});
+mockSlide('m2','Builds mockup','Quest 1 · Week 8 · step 2','🗂️ Draw the <em>Builds</em> mockup (your 2nd page)',{id:'m2',pts:3,msg:'Builds mockup open!',prompt:PR('Builds','builds'),plain:PR('Builds','builds'),reads:'prd.md',files:['mockups/builds.html'],tree:mkTree('builds.html'),fileLabel:'mockups/builds.html',url:'127.0.0.1:5500/mockups/builds.html',page:PG.builds,mode:'live'});
+mockSlide('m3','Join mockup (the missing one)','Quest 1 · Week 8 · step 3 · this is the one you were missing ⭐','⭐ Draw the <em>Join</em> mockup',{id:'m3',pts:4,msg:'join.html DONE! You caught up ⭐',prompt:PR('Join','join'),plain:PR('Join','join'),reads:'prd.md',files:['mockups/join.html'],tree:mkTree('join.html'),fileLabel:'mockups/join.html',url:'127.0.0.1:5500/mockups/join.html',page:PG.join,mode:'live'});
+
+/* 5s test */
+S_('five','5-second test',r=>{r.innerHTML=H('Quest 1 · Week 8 · judge a page','👀 The <em>5-second</em> test')+`<div class="g2" style="gap:14px"><div><div class="card" style="min-height:300px;padding:0;overflow:hidden" id="fv"><div style="text-align:center;padding:90px 20px"><p style="font-size:18px">Look at the page for <b>5 seconds</b>, then tell me what the club does.</p><button class="btn" id="fgo">👁️ Show me the page</button></div></div></div><div id="fq" style="padding-top:6px"><p style="font:700 19px var(--fh)">The Home page's one job: a stranger gets the club in 5 seconds.</p><p class="small" style="font-size:15px">After the page hides, answer:</p><div id="fo" style="display:none"></div></div></div>`;
+  $('#fgo',r).onclick=async()=>{const v=$('#fv',r);v.innerHTML=`<div style="padding:14px"><div class="mnav"><b>⛏️ Block Builders Club</b><span>Home</span><span>Builds</span><span>Join</span></div><div class="hero"><h1 style="font-size:30px">Build bases. Survive nights.</h1><p style="margin:6px 0 10px;font-size:16px">A club for kids who love survival craft games. We meet <b>Sundays at 2pm</b>.</p><span class="pill">Join the club</span></div><div style="font:800 40px var(--fm);text-align:right;margin-top:8px" id="cdn">5</div></div>`;for(let i=4;i>=0;i--){await sleep(1000);const c=$('#cdn',r);if(c)c.textContent=i}
+    v.innerHTML='<div style="text-align:center;padding:120px 20px;font:700 26px var(--fh)">🙈 Time\'s up! Hidden.</div>';const o=$('#fo',r);o.style.display='block';
+    const opts=[['They build and survive in craft games, and meet on Sundays',1],['They sell cookies',0],['It is a movie site',0],['I could not tell',0]];o.innerHTML='<p style="font:700 17px var(--fh);margin:4px 0">What does the club do, and when does it meet?</p>';
+    opts.forEach(x=>{const b=el('button','opt',x[0]);b.onclick=()=>{if(x[1]){b.classList.add('ok');award('five',2,'You read the page in 5 seconds!');o.insertAdjacentHTML('beforeend','<div class="card grn" style="margin-top:8px"><p>✅ That is a <b>good Home page</b>: the name, one line, the meeting time and a button. A stranger got it in 5 seconds. Yours should do the same!</p></div>')}else{b.classList.add('no');toast('Look again at what the page said, try another one')}};o.appendChild(b)})}});
+
+/* sort */
+S_('sort','Mockup or build later',r=>{r.innerHTML=H('Quest 1 · Week 8 · what goes in a mockup','🖼️ A mockup is a <em>floor plan</em>, not the house')+`<div class="card acc" style="padding:6px 12px;margin-bottom:8px"><p style="font-size:15px">A mockup is a quick picture of a page <b>before</b> you build it. Changing a mockup costs <b>one prompt</b>. Tap a card, then say where it goes.</p></div><div class="g2" id="sg" style="gap:8px 14px"></div><div id="sres" style="margin-top:8px;font:700 17px var(--fh)"></div>`;
+  const items=[['Grey boxes where pictures go',0],['A Join form that really saves names',1],['Buttons that do nothing yet',0],['A login with a password',1],['One HTML file inside mockups/',0],['A countdown that really ticks',1],['Placeholder text: "Club photo here"',0],['Where things sit and what is biggest',0]];let ok=0,done={};
+  items.forEach((it,i)=>{const c=el('div','card','<div style="font:700 15px var(--fb);margin-bottom:5px">'+it[0]+'</div><button class="btn sm" data-a="0">🖼️ In a mockup</button> <button class="btn sm w" data-a="1">🏗️ Build later</button>');c.style.padding='6px 10px';$('#sg',r).appendChild(c);$$('button',c).forEach(b=>b.onclick=()=>{if(done[i])return;if(+b.dataset.a===it[1]){done[i]=1;ok++;c.classList.add('grn');$$('button',c).forEach(x=>x.disabled=true);if(ok===8){award('sort',3,'Mockup sorter!');$('#sres',r).textContent='🎉 All 8 right: grey boxes and layout are mockup. Real saving and ticking are build later.'}}else{toast('Hmm, think: does a mockup need that to really work?')}})})});
+
+/* brief */
+S_('brief','Write brief.md',r=>{r.innerHTML=H('Quest 2 · Week 8 · lock the plan','📋 Write <em>brief.md</em>')+`<div class="card acc" style="padding:6px 12px;margin-bottom:8px"><p style="font-size:15px">A brief is <b>one short file</b> that locks the plan. Weeks 9 to 13 build from it. Click each blank and pick the right answer.</p></div><div class="vs" style="height:300px"><div class="act"><div class="on">📄</div></div><div class="side"><div class="sh">EXPLORER</div><div class="ti">📄 brief.md</div><div class="ti">📄 prd.md</div><div class="ti">📁 mockups</div></div><div class="main"><div class="tabs"><span class="tab" id="bt">brief.md<i>●</i></span></div><div style="padding:14px 18px;font:15px/2.1 var(--fm)" id="bl"></div></div></div><div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button class="btn" id="bsv" disabled>💾 Ctrl+S (save)</button><span class="small" id="bmsg" style="font-size:15px">Fill all 5 blanks first.</span></div>`;
+  const L5=[['Page 1 - Home:',['a stranger gets the club in 5 seconds','shows every photo ever','plays music'],0],['Page 2 - Builds:',['shows what the club crafts','has a login','sells merch'],0],['Page 3 - Join:',['a parent can sign their kid up','shows a map','has a game'],0],['Alive part:',['a meeting countdown','a 3D world','a chat bot'],0],['Rule: 3 pages. Nothing gets added without',['removing something','asking Codex','waiting a week'],0]];let n=0;const bl=$('#bl',r);
+  L5.forEach((l,i)=>{const row=el('div','',l[0]+' <span class="chip" style="background:#444">_______ ▾</span>');bl.appendChild(row);const chip=$('.chip',row);chip.onclick=()=>{if(chip.dataset.d)return;$$('.pop',r).forEach(p=>p.remove());const p=el('div','card pop');p.style.cssText='position:absolute;z-index:9;background:#fff;color:#111;padding:6px;font:700 13px var(--fb)';const rr=chip.getBoundingClientRect(),sr=$('.slide.on').getBoundingClientRect(),sc=sr.width/$('.slide.on').offsetWidth;p.style.left=((rr.left-sr.left)/sc)+'px';p.style.top=((rr.bottom-sr.top)/sc+2)+'px';
+    l[1].forEach((o,j)=>{const b=el('button','opt',o);b.style.cssText='font-size:13px;padding:4px 8px;margin:3px 0;width:auto;display:block';b.onclick=()=>{if(j===l[2]){chip.textContent=o;chip.dataset.d=1;chip.style.background='#16A34A';p.remove();n++;if(n===5){$('#bsv',r).disabled=false;$('#bmsg',r).textContent='All filled! Now save it.'}}else{b.classList.add('no');toast('Not quite: what is this page\'s JOB?')}};p.appendChild(b)});r.appendChild(p)}});
+  $('#bsv',r).onclick=()=>{$('#bt',r).innerHTML='brief.md';$('#bmsg',r).textContent='💾 Saved! Short, one screen, locked.';award('brief',3,'brief.md saved!')}});
+
+/* git 8 */
+S_('g8','Commit and sync (Week 8)',r=>{r.innerHTML=H('Quest 2 · Week 8 · how every class ends','🐙 Commit and <em>Sync</em>')+'<div class="cm"></div>';
+  gitMock($('.cm',r),{files:['brief.md','mockups/home.html','mockups/builds.html','mockups/join.html'],msg:'Week 8: look locked',id:'sync8',pts:3,award:'Week 8 is on GitHub!',ghFiles:[{n:'mockups',d:1,fresh:1},{n:'src',d:1},{n:'brief.md',fresh:1},{n:'package.json'},{n:'prd.md'}]})});
+
+/* quiz */
+function quiz(id,title,qs,pfx){S_(id,title,r=>{r.innerHTML=H('⚡ '+title+' · '+qs.length+' questions · +1 each',title.includes('A')?'Quiz time: <em>Week 8</em>':'Quiz time: <em>Week 9</em>')+'<div id="qb"></div>';let i=0,sc=0;
+  function draw(){const q=qs[i],b=$('#qb',r);if(i>=qs.length){b.innerHTML=`<div class="card grn" style="text-align:center;padding:30px"><div style="font-size:60px">${sc>=qs.length-1?'🏆':'💪'}</div><h2>${sc} / ${qs.length}</h2><p style="font-size:17px">${sc===qs.length?'Perfect!':'Nice! Read the green explanations again for the ones you missed.'}</p></div>`;return}
+    b.innerHTML=`<div class="card" style="padding:12px 16px"><div class="kick">Question ${i+1} of ${qs.length}</div><p style="font:700 24px/1.2 var(--fh);margin:4px 0 8px">${q.q}</p><div id="qo"></div><div id="qe" style="margin-top:6px;font:700 15px var(--fb)"></div></div>`;
+    q.o.forEach((o,j)=>{const bt=el('button','opt',(j+1)+'. '+o);bt.onclick=()=>{if($('#qo',r).dataset.d)return;$('#qo',r).dataset.d=1;const good=j===q.a;bt.classList.add(good?'ok':'no');if(!good)$$('.opt',r)[q.a].classList.add('ok');if(good){sc++;award(pfx+i,1,'Correct!')}$('#qe',r).innerHTML=(good?'✅ Yes! ':'❌ Not this time. ')+q.x+' <button class="btn sm" id="qn" style="margin-left:8px">'+(i<qs.length-1?'Next question ▶':'See score')+'</button>';$('#qn',r).onclick=()=>{i++;draw()}};$('#qo',r).appendChild(bt)})}
+  draw()})}
+quiz('qa','Quiz A',[
+{q:'What is a mockup?',o:['The finished website','A quick picture of a page before you build it','A kind of GitHub repo','A working form'],a:1,x:'Think floor plan, not the house.'},
+{q:'Why argue about mockups instead of built pages?',o:['Mockups are prettier','Built pages cannot change','Codex only draws mockups','Changing a mockup costs one prompt'],a:3,x:'One prompt is cheap.'},
+{q:'True or false: every button in a mockup should work.',o:['True','False'],a:1,x:'Mockups have no working buttons.'},
+{q:'What is the Home page\'s one job?',o:['A stranger gets the club in 5 seconds','List every club rule','Show the most pictures','Play music'],a:0,x:'Name, one line, button.'},
+{q:'Which one is a job-based critique?',o:['I don\'t like green','It\'s boring','The meeting time is hidden, and parents need it','Make it pop'],a:2,x:'Judge by the page\'s job, not by taste.'},
+{q:'What is the 5-second test?',o:['Load the page in 5 seconds','Look for 5 seconds, then say what the club does','Build a page in 5 minutes','Click 5 buttons'],a:1,x:'You just did it!'},
+{q:'What goes in brief.md?',o:['All of your site\'s code','Your quiz answers','The 3 pages, their jobs, the alive part, and the rule','The Codex chat'],a:2,x:'One short file, one screen.'},
+{q:'A classmate wants a fourth page after the brief is locked. What does the brief say?',o:['Add it quietly','Start the mockups over','Let Codex decide','Add a page only by removing one'],a:3,x:'Nothing gets added without removing something.'}],'qa');
+
+/* layout build */
+S_('lay','Build the layout',r=>{r.innerHTML=H('Quest 3 · Week 9 · the frame every page shares','🧱 Build the <em>layout</em>')+'<div class="cm"></div>';
+  codexMock($('.cm',r),{id:'layout',pts:3,msg:'3 pages, one frame!',prompt:'Read brief.md. Create src/layouts/Layout.astro with a top menu linking my 3 pages and a simple footer. Make src/pages/index.astro use it. Create my other 2 pages in src/pages, each using the layout with just a heading.',plain:'Read brief.md. Create src/layouts/Layout.astro with a top menu linking my 3 pages and a simple footer. Make src/pages/index.astro use it. Create my other 2 pages in src/pages, each using the layout with just a heading.',reads:'brief.md',files:['src/layouts/Layout.astro','src/pages/index.astro','src/pages/builds.astro','src/pages/join.astro'],mode:'dev',tree:[{t:'node_modules',d:0,dir:1},{t:'public',d:0,dir:1},{t:'src',d:0,dir:1},{t:'layouts',d:1,dir:1,n:1},{t:'Layout.astro',d:2,n:1},{t:'pages',d:1,dir:1,n:1},{t:'index.astro',d:2,n:1},{t:'builds.astro',d:2,n:1},{t:'join.astro',d:2,n:1},{t:'brief.md',d:0},{t:'package.json',d:0}]})});
+
+/* rename test */
+S_('ren','Rename test',r=>{r.innerHTML=H('Quest 3 · Week 9 · prove the layout works','🔁 The <em>rename test</em>')+`<div class="coach"><span class="cb">1</span><span class="ct"></span></div><div class="vs" style="height:360px"><div class="act"><div class="on">📄</div></div><div class="side"><div class="sh">EXPLORER</div><div class="ti">▾ 📁 src</div><div class="ti" style="padding-left:20px">▾ 📁 layouts</div><div class="ti" style="padding-left:34px;background:#37373d">📄 Layout.astro</div><div class="ti" style="padding-left:20px">▾ 📁 pages</div></div><div class="main"><div class="tabs"><span class="tab" id="rt">Layout.astro</span></div><pre id="rc" style="margin:0;padding:12px 14px;font:13.5px/1.75 var(--fm);color:#d4d4d4;white-space:pre-wrap"></pre><div style="padding:0 14px"><button class="btn sm" id="rsv" disabled>💾 Ctrl+S</button></div></div><div style="width:400px;display:flex" id="rb"></div></div>`;
+  let step=0,name='Builds',slotSeen=false,visited={home:1},cur='home',edited=false,pg='home';const coach=$('.coach',r),ct=$('.ct',r),cbn=$('.cb',r);
+  const steps=['Find the <b>&lt;slot /&gt;</b> in the code and click it. It is the hole where each page\'s own part goes','Change the <b>words you can see</b> of the Builds link to <b>Test</b>. Click the word <b>Builds</b> (not the address!)','Press <b>Ctrl+S</b> to save','Click through <b>all 3 pages</b> on the right. Did the menu change on every page?','Now change it <b>back</b> to Builds and save','Which file do you edit to add a menu link?'];
+  function cu(){cbn.textContent=step+1;ct.innerHTML=step<6?steps[step]:'✅ Layout master. Menu is in ONE place.';coach.classList.toggle('ok',step>=6)}
+  function bad(m){coach.classList.remove('shake');void coach.offsetWidth;coach.classList.add('shake');toast(m)}
+  function code(){$('#rc',r).innerHTML=`<span style="color:#6A9955">---\n---</span>\n&lt;nav&gt;\n  &lt;a href="/"&gt;Home&lt;/a&gt;\n  &lt;a <span class="adr" style="cursor:pointer;border-bottom:1px dotted #888">href="/builds"</span>&gt;<span class="wd chip" style="background:${name==='Test'?'#B45309':'#0e639c'}">${name}</span>&lt;/a&gt;\n  &lt;a href="/join"&gt;Join&lt;/a&gt;\n&lt;/nav&gt;\n<span class="slt chip" style="background:#7C3AED">&lt;slot /&gt;</span>\n&lt;footer&gt;© Survival Craft Club&lt;/footer&gt;`;
+    $('.adr',r).onclick=()=>bad('That is the ADDRESS. Change the words you see, or the link breaks!');
+    $('.wd',r).onclick=()=>{if(step===1&&name==='Builds'){name='Test';edited=true;$('#rt',r).innerHTML='Layout.astro<i>●</i>';$('#rsv',r).disabled=false;step=2;code();cu()}else if(step===4&&name==='Test'){name='Builds';$('#rt',r).innerHTML='Layout.astro<i>●</i>';$('#rsv',r).disabled=false;step=4;code();cu()}else if(step<1)bad('Find the slot first');else toast('Hmm, follow the yellow step')};
+    $('.slt',r).onclick=()=>{if(step===0){toast('Yes! Each page drops its own part right here.');step=1;award('slot',1,'Found the slot!');cu()}else toast('That is the slot: the hole for each page\'s part')}}
+  function site(){$('#rb',r).innerHTML=browser('localhost:4321'+(pg==='home'?'/':'/'+pg+'/'),`<div class="mnav"><b>⛏️ Survival Craft Club</b><a data-p="home" class="${pg==='home'?'on':''}">Home</a><a data-p="builds" class="${pg==='builds'?'on':''}">${name==='Test'&&savedName==='Test'?'Test':'Builds'}</a><a data-p="join" class="${pg==='join'?'on':''}">Join</a></div><h1 style="font-family:var(--fh);margin:26px 0 0">${{home:'Home',builds:'Builds',join:'Join'}[pg]}</h1><div class="ft">© Survival Craft Club</div>`);$$('a[data-p]',r).forEach(a=>a.onclick=()=>{pg=a.dataset.p;visited[pg]=1;site();if(step===3&&visited.home&&visited.builds&&visited.join){step=4;cu();toast('All 3 pages changed at once. That is the layout!')}})}
+  let savedName='Builds';
+  $('#rsv',r).onclick=()=>{$('#rt',r).innerHTML='Layout.astro';$('#rsv',r).disabled=true;savedName=name;site();if(step===2){step=3;visited={home:1};pg='home';site();cu()}else if(step===4&&name==='Builds'){step=5;cu();ask()}};
+  function ask(){const d=el('div','card','<p style="font:700 16px var(--fh)">Which file do you edit to add a menu link?</p>');d.style.cssText='position:absolute;left:260px;top:120px;z-index:8;width:380px;background:#fff;color:#111';[['index.astro',0],['join.astro',0],['Layout.astro',1]].forEach(o=>{const b=el('button','opt',o[0]);b.onclick=()=>{if(o[1]){b.classList.add('ok');d.remove();step=6;cu();award('rename',3,'Rename test passed!')}else{b.classList.add('no');toast('Only ONE file has the menu...')}};d.appendChild(b)});$('.vs',r).appendChild(d)}
+  code();site();cu()});
+
+/* hero */
+S_('hero','Build the hero',r=>{r.innerHTML=H('Quest 4 · Week 9 · your front door','🦸 Make the hero match the <em>mockup</em>')+`<div class="coach"><span class="cb">⚠️</span><span class="ct">One difference per prompt. Click the <b>one-fix</b> prompts. Watch out for the <b>too-much</b> ones!</span></div><div class="g2" style="gap:12px"><div><div class="kick">Your mockup (the target)</div><div class="card" style="padding:8px;height:230px;overflow:hidden"><div class="mnav"><b>CLUB NAME</b><span>Home</span><span>Builds</span><span>Join</span></div><div class="g" style="padding:10px"><div class="g gt" style="width:70%;height:24px;background:#94A3B8"></div><div class="g gt" style="width:50%;background:#B6C2D2"></div><span class="gb">[ Join button ]</span></div></div></div><div><div class="kick">Your site now</div><div class="card" style="padding:8px;height:230px;overflow:hidden" id="hs"></div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px" id="hp"></div>`;
+  const st={t:0,b:0,s:0};function ren(){$('#hs',r).innerHTML=`<div class="mnav"><b>⛏️ Survival Craft Club</b><a class="on">Home</a><a>Builds</a><a>Join</a></div><div class="hero" style="padding:12px"><h1 style="font-size:${st.t?30:13}px">Survive. Build. Join the club.</h1><p style="margin:4px 0 8px;font-size:${st.s?14:11}px">${st.s?'Survival craft, every Sunday.':'This is a club for kids who like to play survival craft games together and build things and learn and make friends and more.'}</p>${st.b?'<span class="pill">Join the club</span>':''}</div>`}
+  const P=[['Make the club name in the hero bigger',1,'t'],['Add a Join button in the hero linking to my Join page',1,'b'],['Make the hero sentence shorter',1,'s'],['Make it better',0],['Change the colours, font, buttons, photo and menu all now',0],['Redo the whole page with animation',0]];let n=0;
+  P.forEach(p=>{const b=el('button','opt','💬 '+p[0]);b.style.cssText='font-size:13.5px;margin:0;padding:6px 10px';b.onclick=async()=>{if(p[1]){if(b.dataset.d)return;b.dataset.d=1;b.classList.add('ok');st[p[2]]=1;ren();n++;toast('✔ Codex did exactly that one fix');if(n===3){award('hero',4,'Hero matches the mockup!');$('.ct',r).innerHTML='✅ Hero matches! One fix at a time = no surprises.'}}else{b.classList.add('no');$('#hs',r).style.filter='hue-rotate(160deg) blur(1.2px)';toast('😬 Codex GUESSED and changed lots of stuff. Undo! One fix per prompt.');await sleep(1600);$('#hs',r).style.filter='';b.classList.remove('no')}};$('#hp',r).appendChild(b)});ren()});
+
+/* git 9 */
+S_('g9','Commit and sync (Week 9)',r=>{r.innerHTML=H('Quest 5 · Week 9 · Vercel builds from GitHub','🐙 Commit and <em>Sync</em> again')+'<div class="cm"></div>';
+  gitMock($('.cm',r),{files:['src/layouts/Layout.astro','src/pages/index.astro','src/pages/builds.astro','src/pages/join.astro'],msg:'Week 9: layout + hero',id:'sync9',pts:3,award:'Week 9 work is on GitHub!',ghFiles:[{n:'mockups',d:1},{n:'src',d:1,fresh:1},{n:'brief.md'},{n:'package.json'},{n:'prd.md'}]})});
+
+/* vercel */
+S_('ver','Go live on Vercel',r=>{r.innerHTML=H('Quest 6 · Week 9 · go live · practice version','🌍 Put your site on the <em>internet</em>')+`<div class="coach"><span class="cb">1</span><span class="ct"></span></div><div class="card" style="padding:0;height:400px;overflow:hidden;display:flex;flex-direction:column" id="vw"></div><p class="small" style="font-size:13px;margin:4px 0 0">Practice version. The real Vercel looks a bit different, but the steps are the same.</p>`;
+  let s='gate',nm='',plan='',coach=$('.coach',r),ct=$('.ct',r),cbn=$('.cb',r),dom='club-site-lucas.vercel.app';const vw=$('#vw',r);
+  const C={gate:'Get a parent to sit next to you for this one',signup:'Pick <b>personal projects</b> (Hobby), type your name, then <b>Continue</b>',login:'Click <b>Continue with GitHub</b>',gh:'GitHub asks permission. Click <b>Authorize Vercel</b>',dash:'You are in! Click <b>Add New… → Project</b>',imp:'Find <b>club-site</b> and click <b>Import</b>',conf:'It says <b>Astro</b>. Keep the settings and click <b>Deploy</b>',build:'Wait for the build…',done:'🎉 Click <b>Continue to Dashboard</b>',proj:'Click your link under <b>Domains</b>',live:'✅ LIVE! Send Aasees this address'};
+  const bad=m=>{coach.classList.remove('shake');void coach.offsetWidth;coach.classList.add('shake');toast(m)};
+  function bar(u){return `<div class="bar" style="background:#E5E7EB;padding:6px 12px;font:600 12px var(--fm);flex:none">🔒 ${u}</div>`}
+  function go(x){s=x;ct.innerHTML=C[x];cbn.textContent={gate:1,signup:2,login:3,gh:4,dash:5,imp:6,conf:7,build:8,done:9,proj:10,live:11}[x];coach.classList.toggle('ok',x==='live');R()}
+  function R(){let u='',h='';
+    if(s==='gate'){u='vercel.com';h=`<div style="margin:auto;text-align:center"><div style="font-size:70px">👨‍👩‍👧</div><p style="font:700 22px var(--fh)">Vercel is free, but a <b>parent</b> should sit with you<br>to make the account and keep the login safe.</p><button class="btn" id="v1">My parent is here ✅</button></div>`}
+    if(s==='signup'){u='vercel.com/signup';h=`<div style="padding:16px 40px"><h3 style="font:700 24px var(--fh);margin:0 0 8px">Let's build something new</h3><p style="margin:0 0 6px;font-weight:700">What are you building?</p><button class="opt vp ${plan==='h'?'ok':''}" data-p="h" style="max-width:440px">I'm working on personal projects</button><button class="opt vp" data-p="c" style="max-width:440px">I'm working on a company project (Pro)</button><input id="vn" placeholder="Your name" value="${nm}" style="font:700 16px var(--fb);padding:8px;border:3px solid var(--ink);border-radius:8px;width:440px;margin:6px 0;display:block"><button class="btn" id="vc">Continue</button></div>`}
+    if(s==='login'){u='vercel.com/signup';h=`<div style="margin:auto;text-align:center;width:340px"><h3 style="font:700 24px var(--fh)">Sign up</h3><button class="opt vl" data-g="1">🐙 Continue with GitHub</button><button class="opt vl">G Continue with Google</button><button class="opt vl">✉️ Continue with Email</button></div>`}
+    if(s==='gh'){u='github.com/login/oauth/authorize';h=`<div style="margin:auto;text-align:center;width:420px"><div style="font-size:50px">🐙 + ▲</div><h3 style="font:700 22px var(--fh)">Authorize Vercel</h3><p style="font-size:14px">Vercel would like to see your repositories so it can build your site.</p><button class="btn" id="va">Authorize Vercel</button> <button class="btn w" id="vx">Cancel</button></div>`}
+    if(s==='dash'){u='vercel.com/dashboard';h=`<div style="padding:14px 20px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 22px var(--fh)">▲ ${nm||'lucas'}'s projects</b><button class="btn sm" id="vadd">Add New… ▾</button></div><p style="color:#666;margin-top:30px;text-align:center;font-size:17px">No projects yet</p></div>`}
+    if(s==='imp'){u='vercel.com/new';h=`<div style="padding:12px 24px"><h3 style="font:700 22px var(--fh);margin:0 0 6px">Import Git Repository</h3>${['lucas-notes','survival-game','club-site','test-123'].map(n=>`<div style="display:flex;justify-content:space-between;align-items:center;border:2px solid #CBD5E1;border-radius:8px;padding:6px 12px;margin:5px 0;max-width:560px"><b>🐙 lucas/${n}</b><button class="btn sm vi" data-n="${n}">Import</button></div>`).join('')}</div>`}
+    if(s==='conf'){u='vercel.com/new/lucas/club-site';h=`<div style="padding:12px 24px;max-width:600px"><h3 style="font:700 22px var(--fh);margin:0 0 8px">New Project · club-site</h3><p style="margin:2px 0;font-weight:700">Framework Preset</p><div class="card" style="padding:6px 10px;margin:0 0 8px;cursor:pointer" id="vfp">🚀 <b>Astro</b> <span class="pill" style="float:right">auto-detected ✓</span></div><p style="margin:2px 0;color:#777">Root Directory: ./ · Build Command: astro build (leave these)</p><button class="btn" id="vd" style="margin-top:12px;font-size:20px;padding:8px 40px">Deploy</button></div>`}
+    if(s==='build'){u='vercel.com/lucas/club-site/deployments';h=`<div style="padding:12px 24px"><h3 style="font:700 22px var(--fh);margin:0 0 6px">Building…</h3><div style="background:#111;color:#4ADE80;border-radius:8px;padding:10px;font:12.5px/1.6 var(--fm);height:200px;overflow:hidden" id="vlog"></div></div>`}
+    if(s==='done'){u='vercel.com/new/lucas/success';h=`<div style="margin:auto;text-align:center"><div style="font-size:60px">🎉</div><h3 style="font:700 28px var(--fh);margin:0">Congratulations!</h3><p>You just deployed a new project.</p><button class="btn" id="vcd">Continue to Dashboard</button></div>`}
+    if(s==='proj'){u='vercel.com/lucas/club-site';h=`<div style="padding:12px 24px"><h3 style="font:700 22px var(--fh);margin:0 0 6px">club-site <span class="pill">Ready</span></h3><div class="card" style="padding:8px 12px;max-width:520px"><b>Domains</b><br><a id="vdm" style="color:#0369A1;font-weight:800;cursor:pointer;text-decoration:underline;font-size:18px">${dom}</a></div></div>`}
+    if(s==='live'){u=dom;h=`<div style="padding:14px 24px"><div class="mnav"><b>⛏️ Survival Craft Club</b><span>Home</span><span>Builds</span><span>Join</span></div><div class="hero"><h1 style="font-size:34px">Survive. Build. Join the club.</h1><p style="margin:6px 0 10px">Survival craft, every Sunday.</p><span class="pill">Join the club</span></div><div class="card sun" style="margin-top:10px"><p>🌍 Your real address: <b>${dom}</b>. Send it to Aasees!</p></div></div>`}
+    vw.innerHTML=bar(u)+'<div style="flex:1;display:flex;overflow:hidden;background:#fff">'+h+'</div>';wire()}
+  function wire(){const $$$=q=>$(q,vw);
+    if($$$('#v1'))$$$('#v1').onclick=()=>go('signup');
+    $$('.vp',vw).forEach(b=>b.onclick=()=>{plan=b.dataset.p;if(plan==='c')toast('Pick personal projects: Hobby is free');R();});
+    if($$$('#vn'))$$$('#vn').oninput=e=>nm=e.target.value;
+    if($$$('#vc'))$$$('#vc').onclick=()=>{if(plan!=='h')return bad('Pick "personal projects" first');if(!nm.trim())return bad('Type your name');award('vacc',2,'Vercel account started!');go('login')};
+    $$('.vl',vw).forEach(b=>b.onclick=()=>{b.dataset.g?go('gh'):bad('Use GitHub: it connects your code')});
+    if($$$('#va'))$$$('#va').onclick=()=>go('dash');if($$$('#vx'))$$$('#vx').onclick=()=>bad('Click Authorize, or Vercel cannot see your code');
+    if($$$('#vadd'))$$$('#vadd').onclick=()=>go('imp');
+    $$('.vi',vw).forEach(b=>b.onclick=()=>{if(b.dataset.n==='club-site'){award('vimp',2,'Imported club-site');go('conf')}else bad('That is not your website. Find club-site')});
+    if($$$('#vfp'))$$$('#vfp').onclick=()=>toast('Already says Astro. Leave it!');
+    if($$$('#vd'))$$$('#vd').onclick=async()=>{go('build');const L2=['Cloning github.com/lucas/club-site','Installing dependencies…','Running "astro build"','✓ 3 pages built','Uploading build outputs…','Deployment completed ✓'];for(const l of L2){await sleep(700);const g=$('#vlog',vw);if(!g)return;g.innerHTML+=l+'<br>'}await sleep(500);if(s==='build'){award('vdep',3,'Deployed!');go('done')}};
+    if($$$('#vcd'))$$$('#vcd').onclick=()=>go('proj');
+    if($$$('#vdm'))$$$('#vdm').onclick=()=>go('live')}
+  go('gate')});
+
+/* redeploy */
+S_('re','Push means deploy',r=>{r.innerHTML=H('Quest 6 · Week 9 · the magic moment','⚡ Push means <em>deploy</em>')+`<div class="coach"><span class="cb">1</span><span class="ct"></span></div><div class="g2" style="gap:12px"><div class="vs" style="height:340px;flex-direction:column"><div class="tabs"><span class="tab" id="et">index.astro<i>●</i></span></div><pre id="ec" style="margin:0;padding:12px;font:13.5px/1.8 var(--fm);color:#d4d4d4;white-space:pre-wrap"></pre><div style="padding:0 12px;display:flex;gap:6px;flex-wrap:wrap" id="eb"></div></div><div class="card" style="height:340px;padding:10px 14px"><b style="font:700 20px var(--fh)">▲ Vercel · club-site · Deployments</b><div id="dl" style="margin-top:8px"></div><div id="lv" style="margin-top:10px"></div></div></div>`;
+  let step=0,word='Survive.',done={};const coach=$('.coach',r),ct=$('.ct',r),cbn=$('.cb',r);
+  const T=['Click the first word of your hero line and change it','Click <b>Commit</b>, then <b>Sync Changes</b>. (Nobody clicks Deploy!)','Watch the Vercel list on the right…','Click <b>Visit</b> to see your live site','✅ Push means deploy!'];
+  function cu(){cbn.textContent=Math.min(step+1,4);ct.innerHTML=T[step];coach.classList.toggle('ok',step>=4)}
+  function code(){$('#ec',r).innerHTML=`&lt;section class="hero"&gt;\n  &lt;h1&gt;<span class="chip" id="wd" style="background:#0e639c">${word}</span> Build. Join the club.&lt;/h1&gt;\n&lt;/section&gt;`;$('#wd',r).onclick=()=>{if(step!==0)return;const p=el('div','card');p.style.cssText='position:absolute;z-index:9;left:110px;top:150px;background:#fff;color:#111;padding:6px';['Craft.','Mine.','Explore.'].forEach(w=>{const b=el('button','opt',w);b.style.cssText='font-size:14px;padding:4px 10px;margin:3px 0';b.onclick=()=>{word=w;p.remove();step=1;$('#et',r).innerHTML='index.astro<i>●</i>';code();btns();cu()};p.appendChild(b)});$('.vs',r).appendChild(p)}}
+  function btns(){const b=$('#eb',r);b.innerHTML='';if(step===1){const c=el('button','btn sm','✔ Commit: Week 9: first live change');c.classList.add('nx');b.appendChild(c);c.onclick=()=>{c.remove();const s=el('button','btn sm','🔄 Sync Changes');s.classList.add('nx');b.appendChild(s);s.onclick=sync}}}
+  const list=[{t:'Production',w:'Ready · 6m ago',a:'Week 9: layout + hero'}];
+  function dl(extra){$('#dl',r).innerHTML=(extra||'')+list.map(d=>`<div style="border:2px solid #CBD5E1;border-radius:8px;padding:6px 10px;margin:5px 0;font-size:14px"><b>${d.a}</b><br><span style="color:#16A34A;font-weight:800">● ${d.w}</span></div>`).join('')}
+  async function sync(){$('#eb',r).innerHTML='';$('#et',r).innerHTML='index.astro';step=2;cu();await sleep(900);dl('<div style="border:2px solid #F59E0B;border-radius:8px;padding:6px 10px;margin:5px 0;background:#FEF3C7;font-size:14px"><b>Week 9: first live change</b><br><b style="color:#B45309">◌ Building…</b> <small>(started by itself!)</small></div>');await sleep(2200);list.unshift({t:'Production',w:'Ready · just now',a:'Week 9: first live change'});dl();$('#lv',r).innerHTML='<button class="btn" id="vis">🌍 Visit</button>';step=3;cu();$('#vis',r).onclick=()=>{$('#lv',r).innerHTML=`<div class="hero"><h1 style="font-size:26px">${word} Build. Join the club.</h1></div><p style="font:700 15px var(--fh);margin:6px 0 0">🎉 Your new word is on the real internet. You never clicked Deploy.</p>`;step=4;cu();award('redep',3,'Push means deploy!')}}
+  code();dl();cu()});
+
+/* quiz B */
+quiz('qb','Quiz B',[
+{q:'What is a layout?',o:['The frame every page shares','The homepage only','A colour theme','Your Vercel dashboard'],a:0,x:'The menu and footer live there once.'},
+{q:'You want to add a menu link. Which file do you edit?',o:['Every page, one by one','brief.md','The layout file','mockups/home.html'],a:2,x:'Edit the layout only.'},
+{q:'What is a hero?',o:['The footer','A game character','The Join form','The big top part of the homepage'],a:3,x:'Your front door.'},
+{q:'What decides how your hero should look?',o:['Your Home mockup from Week 8','Today\'s mood','Vercel\'s template','A coin flip'],a:0,x:'The mockup is the target.'},
+{q:'Where must a page file go to become a page of your site?',o:['The mockups folder','src/pages','src/layouts','node_modules'],a:1,x:'Only files in src/pages become pages.'},
+{q:'True or false: after you connect Vercel, every synced commit updates your live site.',o:['True','False'],a:0,x:'Push means deploy.'},
+{q:'Your Vercel build fails. What do you do first?',o:['Delete the Vercel project','Make a new GitHub account','Read the error in the build log','Wait until next week'],a:2,x:'The red error tells you what is wrong.'},
+{q:'How much does your Vercel Hobby plan cost?',o:['$10 a month','$1 per visitor','Your school pays','Nothing, it is free'],a:3,x:'Hobby is free.'}],'qb');
+
+/* done */
+S_('end','Done',r=>{r.innerHTML=H('Mission complete','Lucas, <em>you caught up!</em> ⛏️')+`<div class="g2" style="gap:14px"><div class="card" style="padding:10px 14px"><div style="font:700 24px var(--fh)" id="er"></div><div class="kick" id="ex"></div><div id="ec2" style="margin-top:8px;font-size:15px;line-height:1.7"></div></div><div><div class="card sun" style="padding:10px 14px"><h3>📩 Send Aasees</h3><p style="font-size:16px">Your <b>live .vercel.app address</b> and a screenshot of your <b>3 mockups</b>. Ask about any step you got stuck on.</p></div><div class="card acc" style="padding:10px 14px;margin-top:12px"><h3>🚀 Next: Week 10 · Cards and props</h3><p style="font-size:15px">Bring <b>3 to 6 real things</b> your club does (one sentence each) and a few <b>photos</b>.</p></div></div></div>`;
+  r.upd=()=>{$('#er',r).textContent=rank();$('#ex',r).textContent=total()+' XP';const L9=[['m1','Home mockup'],['m2','Builds mockup'],['m3','join.html mockup ⭐'],['brief','brief.md'],['sync8','Week 8 on GitHub'],['layout','Layout built'],['rename','Rename test'],['hero','Hero matches'],['sync9','Week 9 on GitHub'],['vdep','Deployed on Vercel'],['redep','Push means deploy']];$('#ec2',r).innerHTML=L9.map(x=>(S[x[0]]?'✅ ':'⬜ ')+x[1]).join('<br>')};r.upd()});
+
+/* engine */
+const root=$('#slides');let cur=0;
+slides.forEach((s,i)=>{const d=el('div','slide');d.id='sl'+i;root.appendChild(d);s.el=d;$('#dots').appendChild(el('i'))});
+function show(i){if(i<0||i>=slides.length)return;cur=i;slides.forEach((s,k)=>{s.el.classList.toggle('on',k===i);$('#dots').children[k].className=k===i?'on':(slides[k].built&&k<i?'dn':'')});
+  const s=slides[i];if(!s.built){s.built=true;s.build(s.el)}if(s.el.upd)s.el.upd();$('#nm').textContent=(i+1)+' / '+slides.length+' · '+s.name;$('#pv').disabled=i===0;$('#nx').disabled=i===slides.length-1;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+$('#pv').onclick=()=>show(cur-1);$('#nx').onclick=()=>show(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+function fit(){const sc=Math.min(innerWidth/1280,innerHeight/720),st=$('#stage');st.style.transform='scale('+sc+')';st.style.marginLeft=(-640*sc)+'px';st.style.marginTop=(-360*sc)+'px'}
+addEventListener('resize',fit);fit();
+$('#start').onclick=()=>{$('#start').style.display='none';try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}};
+let tx=null;$('#stage').addEventListener('touchstart',e=>{tx=e.target.closest('.vs,.card,.opt,button,input,.br')?null:e.touches[0].clientX},{passive:true});
+$('#stage').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>70)show(cur+(dx<0?1:-1));tx=null},{passive:true});
+upd();const h=parseInt((location.hash||'').slice(1),10);if(h>1){$('#start').style.display='none';show(h-1)}else show(0);
+window.__show=show;window.__n=slides.length;
+})();
+</script></body></html>
